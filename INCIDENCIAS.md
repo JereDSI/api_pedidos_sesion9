@@ -8,4 +8,4 @@
 | 4 | Error al leer archivo si no existe | Media | leerPedidos verifica existencia | Resuelto |
 | 5 | PATCH permitía modificar el id | Media | Se elimina id de los cambios | Resuelto |
 | 6 | Sin manejo de errores 500 | Media | try/catch en todos los endpoints | Resuelto |
-| 7 | No existía endpoint de pedidos activos | Muy Baja | GET /api/pedidos/activos | Resuelto |
+| 7 | No existía endpoint de pedidos activos | Baja | GET /api/pedidos/activos | Resuelto |
