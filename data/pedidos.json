@@ -40,40 +40,5 @@
     "producto": "Tacos",
     "cantidad": 3,
     "estado": "Entregado"
-  },
-  {
-    "id": 7,
-    "cliente": "cristiano",
-    "producto": "teclado",
-    "cantidad": 1,
-    "estado": "En preparación"
-  },
-  {
-    "id": 8,
-    "cliente": "neymar",
-    "producto": "mouse",
-    "cantidad": 4,
-    "estado": "Listooo"
-  },
-  {
-    "id": 9,
-    "cliente": "rey pele",
-    "producto": "pelota",
-    "cantidad": 1,
-    "estado": "Entregado"
-  },
-  {
-    "id": 10,
-    "cliente": "Leandro",
-    "producto": "Salchipapa",
-    "cantidad": 5,
-    "estado": "Pendiente"
-  },
-  {
-    "id": 11,
-    "cliente": "Leandro",
-    "producto": "Salchipapa Premium",
-    "cantidad": 5,
-    "estado": "Pendiente"
   }
 ]
