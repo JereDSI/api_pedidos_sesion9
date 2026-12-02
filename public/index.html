@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Pedidos - CRUD Completo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        background: #f4f6f9;
+        margin: 0;
+        padding: 24px;
+        color: #222;
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+      h1 {
+        margin-top: 0;
+        font-size: 22px;
+        color: #1e293b;
+      }
+      h2 {
+        font-size: 17px;
+        margin-bottom: 12px;
+        color: #334155;
+      }
+      .form-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 16px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+      }
+      .form-box.modo-edicion {
+        border-color: #f59e0b;
+        background: #fffbeb;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 4px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      input[readonly] {
+        background: #e2e8f0;
+        color: #475569;
+        cursor: not-allowed;
+      }
+      .acciones-form {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+      }
+      button {
+        padding: 9px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+      }
+      .btn-guardar {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-actualizar {
+        background: #d97706;
+        color: #fff;
+      }
+      .btn-cancelar {
+        background: #64748b;
+        color: #fff;
+      }
+      .btn-editar {
+        background: #0284c7;
+        color: #fff;
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .btn-eliminar {
+        background: #dc2626;
+        color: #fff;
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .mensaje {
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 16px;
+        display: none;
+        font-size: 14px;
+      }
+      .mensaje.exito {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        display: block;
+      }
+      .mensaje.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        border: 1px solid #e2e8f0;
+        padding: 10px;
+        text-align: left;
+        font-size: 14px;
+      }
+      th {
+        background: #1e293b;
+        color: #fff;
+      }
+      tr:nth-child(even) {
+        background: #f8fafc;
+      }
+      tr.seleccionado {
+        background: #fef3c7 !important;
+      }
+      .badge {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+        background: #e2e8f0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Sistema de Gestión de Pedidos</h1>
+
+      <div id="alerta" class="mensaje"></div>
+
+      <!-- Formulario para Registrar y Actualizar -->
+      <div id="contenedorForm" class="form-box">
+        <h2 id="tituloForm">Registrar Nuevo Pedido</h2>
+        <form id="formPedido" novalidate>
+          <div class="grid">
+            <div id="campoIdGrupo" style="display: none">
+              <label for="pedidoId">Código (ID)</label>
+              <input type="text" id="pedidoId" readonly />
+            </div>
+            <div>
+              <label for="cliente">Cliente *</label>
+              <input
+                type="text"
+                id="cliente"
+                placeholder="Ej. Juan Pérez"
+                required
+              />
+            </div>
+            <div>
+              <label for="producto">Producto *</label>
+              <input
+                type="text"
+                id="producto"
+                placeholder="Ej. Hamburguesa Clásica"
+                required
+              />
+            </div>
+            <div>
+              <label for="cantidad">Cantidad *</label>
+              <input
+                type="number"
+                id="cantidad"
+                min="1"
+                step="1"
+                placeholder="Ej. 2"
+                required
+              />
+            </div>
+            <div>
+              <label for="estado">Estado *</label>
+              <select id="estado">
+                <option value="Pendiente">Pendiente</option>
+                <option value="En preparación">En preparación</option>
+                <option value="Listooo">Listooo</option>
+                <option value="Entregado">Entregado</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="acciones-form">
+            <button type="submit" id="btnSubmit" class="btn-guardar">
+              Registrar Pedido
+            </button>
+            <button
+              type="button"
+              id="btnCancelar"
+              class="btn-cancelar"
+              style="display: none"
+            >
+              Cancelar Edición
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de Resultados -->
+      <h2>Lista de Pedidos Registrados</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaPedidos">
+          <tr>
+            <td colspan="6">Cargando pedidos...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      const API_URL = "/api/pedidos";
+
+      const formPedido = document.getElementById("formPedido");
+      const contenedorForm = document.getElementById("contenedorForm");
+      const tituloForm = document.getElementById("tituloForm");
+      const campoIdGrupo = document.getElementById("campoIdGrupo");
+      const inputId = document.getElementById("pedidoId");
+      const inputCliente = document.getElementById("cliente");
+      const inputProducto = document.getElementById("producto");
+      const inputCantidad = document.getElementById("cantidad");
+      const selectEstado = document.getElementById("estado");
+      const btnSubmit = document.getElementById("btnSubmit");
+      const btnCancelar = document.getElementById("btnCancelar");
+      const tablaPedidos = document.getElementById("tablaPedidos");
+      const alerta = document.getElementById("alerta");
+
+      let idEnEdicion = null;
+
+      function mostrarMensaje(texto, tipo = "exito") {
+        alerta.textContent = texto;
+        alerta.className = `mensaje ${tipo}`;
+        setTimeout(() => {
+          alerta.className = "mensaje";
+        }, 4500);
+      }
+
+      // 1. Cargar y mostrar todos los pedidos desde la base de datos
+      async function cargarPedidos() {
+        try {
+          const res = await fetch(API_URL);
+          if (!res.ok) throw new Error("No se pudieron obtener los pedidos.");
+          const pedidos = await res.json();
+
+          tablaPedidos.innerHTML = "";
+
+          if (pedidos.length === 0) {
+            tablaPedidos.innerHTML = `<tr><td colspan="6">No hay pedidos registrados.</td></tr>`;
+            return;
+          }
+
+          pedidos.forEach((pedido) => {
+            const tr = document.createElement("tr");
+            if (pedido.id === idEnEdicion) tr.classList.add("seleccionado");
+
+            tr.innerHTML = `
+            <td>${pedido.id}</td>
+            <td>${pedido.cliente}</td>
+            <td>${pedido.producto}</td>
+            <td>${pedido.cantidad}</td>
+            <td><span class="badge">${pedido.estado}</span></td>
+            <td>
+              <button type="button" class="btn-editar" onclick="seleccionarParaEditar(${pedido.id})">Editar</button>
+              <button type="button" class="btn-eliminar" onclick="eliminarPedido(${pedido.id})">Eliminar</button>
+            </td>
+          `;
+            tablaPedidos.appendChild(tr);
+          });
+        } catch (error) {
+          mostrarMensaje(error.message, "error");
+        }
+      }
+
+      // 2. Seleccionar un registro y cargar sus datos actuales en el formulario
+      async function seleccionarParaEditar(id) {
+        try {
+          const res = await fetch(`${API_URL}/${id}`);
+          const data = await res.json();
+
+          if (!res.ok) {
+            mostrarMensaje(
+              data.mensaje || "No se pudo cargar el registro.",
+              "error",
+            );
+            return;
+          }
+
+          idEnEdicion = data.id;
+          campoIdGrupo.style.display = "block";
+          inputId.value = data.id;
+          inputCliente.value = data.cliente;
+          inputProducto.value = data.producto;
+          inputCantidad.value = data.cantidad;
+          selectEstado.value = data.estado;
+
+          tituloForm.textContent = `Editando Pedido #${data.id}`;
+          contenedorForm.classList.add("modo-edicion");
+          btnSubmit.textContent = "Actualizar";
+          btnSubmit.className = "btn-actualizar";
+          btnCancelar.style.display = "inline-block";
+
+          cargarPedidos(); // Resalta la fila seleccionada
+          inputCliente.focus();
+        } catch (error) {
+          mostrarMensaje("Error al obtener los datos del pedido.", "error");
+        }
+      }
+
+      // Volver el formulario al modo de creación
+      function resetearFormulario() {
+        idEnEdicion = null;
+        formPedido.reset();
+        campoIdGrupo.style.display = "none";
+        inputId.value = "";
+        tituloForm.textContent = "Registrar Nuevo Pedido";
+        contenedorForm.classList.remove("modo-edicion");
+        btnSubmit.textContent = "Registrar Pedido";
+        btnSubmit.className = "btn-guardar";
+        btnCancelar.style.display = "none";
+        cargarPedidos();
+      }
+
+      btnCancelar.addEventListener("click", resetearFormulario);
+
+      // 3. Validar y Guardar (POST para nuevo / PUT para actualizar en BD)
+      formPedido.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const cliente = inputCliente.value.trim();
+        const producto = inputProducto.value.trim();
+        const cantidad = Number(inputCantidad.value);
+        const estado = selectEstado.value;
+
+        // Validaciones en el cliente antes de enviar
+        if (!cliente) {
+          mostrarMensaje(
+            "El nombre del cliente no puede estar vacío.",
+            "error",
+          );
+          inputCliente.focus();
+          return;
+        }
+        if (!producto) {
+          mostrarMensaje(
+            "El nombre del producto no puede estar vacío.",
+            "error",
+          );
+          inputProducto.focus();
+          return;
+        }
+        if (!Number.isInteger(cantidad) || cantidad <= 0) {
+          mostrarMensaje(
+            "La cantidad debe ser un número entero mayor a 0.",
+            "error",
+          );
+          inputCantidad.focus();
+          return;
+        }
+
+        const payload = { cliente, producto, cantidad, estado };
+
+        try {
+          const esEdicion = idEnEdicion !== null;
+          const url = esEdicion ? `${API_URL}/${idEnEdicion}` : API_URL;
+          const metodo = esEdicion ? "PUT" : "POST";
+
+          const res = await fetch(url, {
+            method: metodo,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const resultado = await res.json();
+
+          if (!res.ok) {
+            const detalle = resultado.errores
+              ? resultado.errores.join(" ")
+              : resultado.mensaje;
+            mostrarMensaje(detalle || "Error al guardar los datos.", "error");
+            return;
+          }
+
+          if (esEdicion) {
+            mostrarMensaje(
+              `Pedido #${idEnEdicion} actualizado correctamente en la base de datos.`,
+              "exito",
+            );
+          } else {
+            mostrarMensaje(
+              `Pedido #${resultado.id} registrado correctamente.`,
+              "exito",
+            );
+          }
+
+          resetearFormulario();
+          await cargarPedidos(); // Actualiza la tabla inmediatamente
+        } catch (error) {
+          mostrarMensaje("Error de conexión con el servidor.", "error");
+        }
+      });
+
+      // Eliminar pedido
+      async function eliminarPedido(id) {
+        if (!confirm(`¿Seguro que deseas eliminar el pedido #${id}?`)) return;
+
+        try {
+          const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+          const data = await res.json();
+
+          if (!res.ok) {
+            mostrarMensaje(data.mensaje || "No se pudo eliminar.", "error");
+            return;
+          }
+
+          if (idEnEdicion === id) resetearFormulario();
+          mostrarMensaje(data.mensaje, "exito");
+          await cargarPedidos();
+        } catch (error) {
+          mostrarMensaje("Error de conexión al eliminar.", "error");
+        }
+      }
+
+      // Cargar datos al abrir la página
+      cargarPedidos();
+    </script>
+  </body>
+</html>

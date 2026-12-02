@@ -10,6 +10,8 @@ const ESTADOS_VALIDOS = ["Pendiente", "En preparación", "Listooo", "Entregado",
 const ESTADOS_ACTIVOS = ["Pendiente", "En preparación", "Listooo"];
 
 app.use(express.json());
+// Permite servir la interfaz web desde la carpeta "public"
+app.use(express.static(path.join(__dirname, "public")));
 
 function leerPedidos() {
   if (!fs.existsSync(DATA_FILE)) {
@@ -23,6 +25,10 @@ function leerPedidos() {
 }
 
 function guardarPedidos(pedidos) {
+  const dir = path.dirname(DATA_FILE);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
   fs.writeFileSync(DATA_FILE, JSON.stringify(pedidos, null, 2), "utf8");
 }
 
@@ -42,9 +48,9 @@ function validarPedido(datos, parcial = false) {
   }
 
   if (!parcial || datos.cantidad !== undefined) {
-    if (datos.cantidad == null) {
+    if (datos.cantidad == null || datos.cantidad === "") {
       errores.push("El campo 'cantidad' es obligatorio.");
-    } else if (!Number.isInteger(datos.cantidad) || datos.cantidad <= 0) {
+    } else if (!Number.isInteger(Number(datos.cantidad)) || Number(datos.cantidad) <= 0) {
       errores.push("La 'cantidad' debe ser un número entero mayor que 0.");
     }
   }
@@ -58,8 +64,8 @@ function validarPedido(datos, parcial = false) {
   return errores;
 }
 
-// Ruta de bienvenida
-app.get("/", (req, res) => {
+// Ruta de información de la API
+app.get("/api", (req, res) => {
   res.status(200).json({
     mensaje: "API de Pedidos - MVP (Sesión 11)",
     endpoints: [
@@ -67,6 +73,7 @@ app.get("/", (req, res) => {
       "GET /api/pedidos/activos",
       "GET /api/pedidos/:id",
       "POST /api/pedidos",
+      "PUT /api/pedidos/:id",
       "PATCH /api/pedidos/:id",
       "DELETE /api/pedidos/:id"
     ]
@@ -99,8 +106,8 @@ app.get("/api/pedidos/:id", (req, res) => {
   try {
     const pedidos = leerPedidos();
     const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-      return res.status(400).json({ mensaje: "El ID debe ser un número válido." });
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ mensaje: "El ID debe ser un número entero válido." });
     }
     const pedido = pedidos.find(p => p.id === id);
 
@@ -131,7 +138,7 @@ app.post("/api/pedidos", (req, res) => {
       id: nuevoId,
       cliente: cliente.trim(),
       producto: producto.trim(),
-      cantidad,
+      cantidad: Number(cantidad),
       estado: estado || "Pendiente"
     };
 
@@ -144,12 +151,12 @@ app.post("/api/pedidos", (req, res) => {
   }
 });
 
-// PATCH - actualizar parcialmente
-app.patch("/api/pedidos/:id", (req, res) => {
+// Función compartida para actualizar (PUT y PATCH) en la base de datos JSON
+function actualizarPedidoHandler(req, res, esActualizacionCompleta = false) {
   try {
     const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-      return res.status(400).json({ mensaje: "El ID debe ser un número válido." });
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ mensaje: "El ID debe ser un número entero válido." });
     }
 
     const pedidos = leerPedidos();
@@ -159,16 +166,22 @@ app.patch("/api/pedidos/:id", (req, res) => {
       return res.status(404).json({ mensaje: "Pedido no encontrado" });
     }
 
-    const cambios = { ...req.body };
-    delete cambios.id;
+    const { cliente, producto, cantidad, estado } = req.body || {};
+    const cambios = {};
 
-    const errores = validarPedido(cambios, true);
+    if (cliente !== undefined) cambios.cliente = cliente;
+    if (producto !== undefined) cambios.producto = producto;
+    if (cantidad !== undefined) cambios.cantidad = cantidad;
+    if (estado !== undefined) cambios.estado = estado;
+
+    const errores = validarPedido(cambios, !esActualizacionCompleta);
     if (errores.length) {
       return res.status(400).json({ mensaje: "Datos inválidos", errores });
     }
 
-    if (cambios.cliente) cambios.cliente = cambios.cliente.trim();
-    if (cambios.producto) cambios.producto = cambios.producto.trim();
+    if (cambios.cliente !== undefined) cambios.cliente = cambios.cliente.trim();
+    if (cambios.producto !== undefined) cambios.producto = cambios.producto.trim();
+    if (cambios.cantidad !== undefined) cambios.cantidad = Number(cambios.cantidad);
 
     pedidos[index] = {
       ...pedidos[index],
@@ -180,14 +193,20 @@ app.patch("/api/pedidos/:id", (req, res) => {
   } catch (error) {
     res.status(500).json({ mensaje: "Error al actualizar el pedido", detalle: error.message });
   }
-});
+}
+
+// PUT - actualizar registro completo
+app.put("/api/pedidos/:id", (req, res) => actualizarPedidoHandler(req, res, true));
+
+// PATCH - actualizar parcialmente
+app.patch("/api/pedidos/:id", (req, res) => actualizarPedidoHandler(req, res, false));
 
 // DELETE - eliminar
 app.delete("/api/pedidos/:id", (req, res) => {
   try {
     const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
-      return res.status(400).json({ mensaje: "El ID debe ser un número válido." });
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ mensaje: "El ID debe ser un número entero válido." });
     }
 
     const pedidos = leerPedidos();
@@ -216,9 +235,12 @@ app.use((req, res) => {
 
 // Manejo de errores no controlados
 app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ mensaje: "Formato JSON inválido en la solicitud." });
+  }
   res.status(500).json({ mensaje: "Error interno del servidor", detalle: err.message });
 });
 
 app.listen(PORT, () => {
-  console.log(`API ejecutándose en http://localhost:${PORT}`);
+  console.log(`API y Sistema ejecutándose en http://localhost:${PORT}`);
 });

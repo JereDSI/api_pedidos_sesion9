@@ -40,5 +40,12 @@
     "producto": "Tacos",
     "cantidad": 3,
     "estado": "Entregado"
+  },
+  {
+    "id": 7,
+    "cliente": "cristiano",
+    "producto": "teclado",
+    "cantidad": 1,
+    "estado": "En preparación"
   }
 ]
