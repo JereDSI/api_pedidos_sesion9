@@ -93,3 +93,16 @@ Se necesita una API de pedidos que permita registrar, consultar y actualizar el 
 - Hacer commits con mensajes descriptivos
 - Ver los commits en la pestaña "Commits"
 - No subir archivos .env ni contraseñas
+
+## Control de versiones
+
+El proyecto utiliza Git para registrar los cambios
+realizados durante el desarrollo de la API de pedidos.
+
+## Tecnologías utilizadas
+
+- JavaScript
+- Node.js
+- JSON
+- Postman
+- Git
