@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de pruebas - API de Pedidos</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 28px;
+        background: #eef2f7;
+        color: #1e293b;
+      }
+      .marco {
+        max-width: 880px;
+        margin: 0 auto;
+      }
+      .cabecera {
+        margin-bottom: 18px;
+      }
+      .cabecera h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+        color: #0f172a;
+      }
+      .cabecera p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748b;
+      }
+      .tarjeta {
+        background: #fff;
+        border: 1px solid #dbe3ec;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+      .tarjeta-cabecera {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 20px;
+        background: #0f766e;
+        color: #fff;
+      }
+      .codigo {
+        font-size: 13px;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 20px;
+        padding: 4px 10px;
+      }
+      .tarjeta-cabecera h2 {
+        margin: 0;
+        font-size: 17px;
+        flex: 1;
+      }
+      .tipo {
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 4px 9px;
+        border-radius: 12px;
+        background: #ccfbf1;
+        color: #115e59;
+      }
+      .tipo.negativa {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .cuerpo {
+        padding: 18px 20px 20px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .meta div {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 8px 10px;
+        background: #f8fafc;
+      }
+      .meta span {
+        display: block;
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 3px;
+      }
+      .meta strong {
+        font-size: 13px;
+        color: #0f172a;
+      }
+      .metodo {
+        display: inline-block;
+        background: #1d4ed8;
+        color: #fff;
+        border-radius: 4px;
+        padding: 2px 7px;
+        font-size: 12px;
+      }
+      .metodo.get {
+        background: #047857;
+      }
+      .metodo.patch {
+        background: #b45309;
+      }
+      .metodo.delete {
+        background: #b91c1c;
+      }
+      .bloque {
+        margin-bottom: 12px;
+      }
+      .bloque h3 {
+        margin: 0 0 5px;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #475569;
+      }
+      pre {
+        margin: 0;
+        padding: 10px 12px;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 6px;
+        font-family: Consolas, monospace;
+        font-size: 12.5px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 260px;
+        overflow: auto;
+      }
+      .esperado {
+        font-size: 13px;
+        color: #334155;
+        background: #f1f5f9;
+        border-left: 3px solid #0f766e;
+        padding: 8px 10px;
+      }
+      .acciones {
+        margin-top: 14px;
+      }
+      button {
+        background: #0f766e;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .resultado {
+        display: none;
+        margin-top: 14px;
+        border-top: 1px dashed #cbd5e1;
+        padding-top: 14px;
+      }
+      .resultado.visible {
+        display: block;
+      }
+      .estado-linea {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      .estado-http {
+        font-weight: bold;
+        border-radius: 4px;
+        padding: 3px 8px;
+        background: #dcfce7;
+        color: #166534;
+      }
+      .estado-http.error {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .tiempo {
+        color: #64748b;
+        font-size: 12px;
+      }
+      .pie {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="marco">
+      <div class="cabecera">
+        <h1>Panel de pruebas funcionales</h1>
+        <p>API de Pedidos &middot; http://localhost:3000 &middot; Ejecución manual de casos</p>
+      </div>
+
+      <div id="tarjeta" class="tarjeta">
+        <div class="tarjeta-cabecera">
+          <span class="codigo" id="codigo">CP01</span>
+          <h2 id="titulo">Cargando caso...</h2>
+          <span class="tipo" id="tipo">Positiva</span>
+        </div>
+
+        <div class="cuerpo">
+          <div class="meta">
+            <div><span>Requerimiento</span><strong id="rf">RF01</strong></div>
+            <div><span>Método</span><strong id="metodo" class="metodo">POST</strong></div>
+            <div><span>Endpoint</span><strong id="ruta">/api/pedidos</strong></div>
+          </div>
+
+          <div class="bloque">
+            <h3>Datos enviados</h3>
+            <pre id="datos">(sin cuerpo)</pre>
+          </div>
+
+          <div class="bloque">
+            <h3>Resultado esperado</h3>
+            <div class="esperado" id="esperado"></div>
+          </div>
+
+          <div class="acciones">
+            <button type="button" id="btnEjecutar">Ejecutar prueba</button>
+          </div>
+
+          <div id="resultado" class="resultado">
+            <div class="estado-linea">
+              <span id="estadoHttp" class="estado-http">HTTP 200</span>
+              <span id="tiempo" class="tiempo"></span>
+            </div>
+            <pre id="respuesta"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="pie">
+        Evidencia generada desde el panel local de pruebas &middot; Proyecto API_Pedidos_Sesion9
+      </div>
+    </div>
+
+    <script>
+      const CASOS = {
+        CP01: {
+          titulo: "Registro correcto de pedido",
+          rf: "RF01",
+          tipo: "Positiva",
+          metodo: "POST",
+          ruta: "/api/pedidos",
+          body: {
+            cliente: "Katerine Beatriz",
+            producto: "Pizza mediana",
+            cantidad: 2,
+            estado: "Pendiente",
+          },
+          esperado: "HTTP 201 Created. El pedido se guarda con un ID generado automáticamente.",
+        },
+        CP02: {
+          titulo: "Registro con cliente vacío",
+          rf: "RF01",
+          tipo: "Negativa",
+          metodo: "POST",
+          ruta: "/api/pedidos",
+          body: {
+            cliente: "",
+            producto: "Pizza mediana",
+            cantidad: 2,
+            estado: "Pendiente",
+          },
+          esperado: "HTTP 400 Bad Request. Se rechaza el pedido y se informa el campo obligatorio.",
+        },
+        CP03: {
+          titulo: "Registro con cantidad inválida",
+          rf: "RF01",
+          tipo: "Negativa",
+          metodo: "POST",
+          ruta: "/api/pedidos",
+          body: {
+            cliente: "Ana Torres",
+            producto: "Pizza mediana",
+            cantidad: 0,
+            estado: "Pendiente",
+          },
+          esperado: "HTTP 400 Bad Request. La cantidad debe ser un entero mayor que 0.",
+        },
+        CP04: {
+          titulo: "Registro con estado no reconocido",
+          rf: "RF01",
+          tipo: "Negativa",
+          metodo: "POST",
+          ruta: "/api/pedidos",
+          body: {
+            cliente: "Ana Torres",
+            producto: "Pizza mediana",
+            cantidad: 2,
+            estado: "Listo",
+          },
+          esperado: "HTTP 400 Bad Request. El estado enviado no pertenece a la lista permitida.",
+        },
+        CP05: {
+          titulo: "Consulta de todos los pedidos",
+          rf: "RF02",
+          tipo: "Positiva",
+          metodo: "GET",
+          ruta: "/api/pedidos",
+          body: null,
+          esperado: "HTTP 200 OK. Se devuelve el arreglo completo de pedidos registrados.",
+        },
+        CP06: {
+          titulo: "Consulta de un pedido por ID",
+          rf: "RF02",
+          tipo: "Positiva",
+          metodo: "GET",
+          ruta: "/api/pedidos/10",
+          body: null,
+          esperado: "HTTP 200 OK. Se devuelve el pedido solicitado con todos sus datos.",
+        },
+        CP07: {
+          titulo: "Consulta de un pedido inexistente",
+          rf: "RF02",
+          tipo: "Negativa",
+          metodo: "GET",
+          ruta: "/api/pedidos/999",
+          body: null,
+          esperado: "HTTP 404 Not Found. Se informa que el pedido no existe.",
+        },
+        CP08: {
+          titulo: "Consulta con ID no numérico",
+          rf: "RF02",
+          tipo: "Negativa",
+          metodo: "GET",
+          ruta: "/api/pedidos/abc",
+          body: null,
+          esperado: "HTTP 400 Bad Request. El ID debe ser un número entero válido.",
+        },
+        CP09: {
+          titulo: "Actualización del estado de un pedido",
+          rf: "RF03",
+          tipo: "Positiva",
+          metodo: "PATCH",
+          ruta: "/api/pedidos/10",
+          body: { estado: "En preparación" },
+          esperado: "HTTP 200 OK. El pedido conserva sus datos y cambia únicamente el estado.",
+        },
+        CP10: {
+          titulo: "Actualización con estado no reconocido",
+          rf: "RF03",
+          tipo: "Negativa",
+          metodo: "PATCH",
+          ruta: "/api/pedidos/10",
+          body: { estado: "Listo" },
+          esperado: "HTTP 400 Bad Request. No se aplica el cambio y se listan los estados válidos.",
+        },
+        CP11: {
+          titulo: "Visualización de pedidos activos",
+          rf: "RF04",
+          tipo: "Positiva",
+          metodo: "GET",
+          ruta: "/api/pedidos/activos",
+          body: null,
+          esperado: "HTTP 200 OK. Solo se devuelven pedidos Pendiente, En preparación o Listooo.",
+        },
+        CP12: {
+          titulo: "Eliminación de un pedido existente",
+          rf: "RF05",
+          tipo: "Positiva",
+          metodo: "DELETE",
+          ruta: "/api/pedidos/10",
+          body: null,
+          esperado: "HTTP 200 OK. El pedido se elimina y se devuelve el registro removido.",
+        },
+        CP13: {
+          titulo: "Eliminación de un pedido inexistente",
+          rf: "RF05",
+          tipo: "Negativa",
+          metodo: "DELETE",
+          ruta: "/api/pedidos/10",
+          body: null,
+          esperado: "HTTP 404 Not Found. Se informa que el pedido ya no existe.",
+        },
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const clave = (params.get("caso") || "CP01").toUpperCase();
+      const caso = CASOS[clave] || CASOS.CP01;
+
+      document.getElementById("codigo").textContent = CASOS[clave] ? clave : "CP01";
+      document.getElementById("titulo").textContent = caso.titulo;
+      document.getElementById("rf").textContent = caso.rf;
+      document.getElementById("ruta").textContent = caso.ruta;
+
+      const tipo = document.getElementById("tipo");
+      tipo.textContent = caso.tipo;
+      tipo.className = caso.tipo === "Negativa" ? "tipo negativa" : "tipo";
+
+      const metodo = document.getElementById("metodo");
+      metodo.textContent = caso.metodo;
+      metodo.className = "metodo " + caso.metodo.toLowerCase();
+
+      document.getElementById("datos").textContent =
+        caso.body === null ? "(sin cuerpo)" : JSON.stringify(caso.body, null, 2);
+      document.getElementById("esperado").textContent = caso.esperado;
+
+      const btn = document.getElementById("btnEjecutar");
+      const caja = document.getElementById("resultado");
+      const estadoHttp = document.getElementById("estadoHttp");
+      const tiempo = document.getElementById("tiempo");
+      const respuesta = document.getElementById("respuesta");
+
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        btn.textContent = "Ejecutando...";
+
+        const inicio = performance.now();
+        try {
+          const opciones = { method: caso.metodo };
+          if (caso.body !== null) {
+            opciones.headers = { "Content-Type": "application/json" };
+            opciones.body = JSON.stringify(caso.body);
+          }
+
+          const res = await fetch(caso.ruta, opciones);
+          const texto = await res.text();
+          const ms = Math.round(performance.now() - inicio);
+
+          let cuerpo = texto;
+          try {
+            cuerpo = JSON.stringify(JSON.parse(texto), null, 2);
+          } catch (e) {
+            /* texto plano */
+          }
+
+          estadoHttp.textContent = `HTTP ${res.status} ${res.statusText}`;
+          estadoHttp.className = res.ok ? "estado-http" : "estado-http error";
+          tiempo.textContent = `Tiempo de respuesta: ${ms} ms`;
+          respuesta.textContent = cuerpo;
+          caja.classList.add("visible");
+        } catch (error) {
+          estadoHttp.textContent = "Error de conexión";
+          estadoHttp.className = "estado-http error";
+          tiempo.textContent = "";
+          respuesta.textContent = error.message;
+          caja.classList.add("visible");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Ejecutar prueba";
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -61,5 +61,19 @@
     "producto": "pelota",
     "cantidad": 1,
     "estado": "Entregado"
+  },
+  {
+    "id": 10,
+    "cliente": "Leandro",
+    "producto": "Salchipapa",
+    "cantidad": 5,
+    "estado": "Pendiente"
+  },
+  {
+    "id": 11,
+    "cliente": "Leandro",
+    "producto": "Salchipapa Premium",
+    "cantidad": 5,
+    "estado": "Pendiente"
   }
 ]
