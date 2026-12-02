@@ -6,7 +6,7 @@
 | Validación de datos | beatriz | Completado | Implementa validación de pedidos |
 | Registro de pedidos (HU-01) | Juan | Completado | Mejora registro de pedidos |
 | Consulta de pedidos (HU-02) | Matias | Completado | Integra consulta por identificador |
-| Actualización de estado (HU-03) | Avalos | Completado | Integra actualización de estados |
+| Actualización de estado (HU-03) | Antony | Completado | Integra actualización de estados |
 | Visualización pedidos activos (HU-04) | jeremy | Completado | Agrega endpoint de pedidos activos |
 | Manejo de errores HTTP | Cristiano Ronaldo | Completado | Agrega manejo de errores HTTP |
 | Documentación | Neymar | Completado | Documenta endpoints en README |
