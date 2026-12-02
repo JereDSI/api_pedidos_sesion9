@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "cliente": "Ana Torres",
+    "producto": "Pizza familiar",
+    "cantidad": 1,
+    "estado": "Pendiente"
+  },
+  {
+    "id": 2,
+    "cliente": "Luis Ramos",
+    "producto": "Hamburguesa",
+    "cantidad": 2,
+    "estado": "En preparación"
+  },
+  {
+    "id": 3,
+    "cliente": "María López",
+    "producto": "Pollo a la brasa",
+    "cantidad": 1,
+    "estado": "Listo"
+  },
+  {
+    "id": 4,
+    "cliente": "Carlos Pérez",
+    "producto": "Pizza mediana",
+    "cantidad": 2,
+    "estado": "Pendiente"
+  },
+  {
+    "id": 5,
+    "cliente": "Lucía Fernández",
+    "producto": "Ensalada César",
+    "cantidad": 1,
+    "estado": "En preparación"
+  },
+  {
+    "id": 6,
+    "cliente": "Jorge Díaz",
+    "producto": "Tacos",
+    "cantidad": 3,
+    "estado": "Entregado"
+  }
+]
