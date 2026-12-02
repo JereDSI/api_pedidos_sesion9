@@ -54,5 +54,12 @@
     "producto": "mouse",
     "cantidad": 4,
     "estado": "Listooo"
+  },
+  {
+    "id": 9,
+    "cliente": "rey pele",
+    "producto": "pelota",
+    "cantidad": 1,
+    "estado": "Entregado"
   }
 ]
