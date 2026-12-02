@@ -75,5 +75,12 @@
     "producto": "Salchipapa Premium",
     "cantidad": 5,
     "estado": "Pendiente"
+  },
+  {
+    "id": 12,
+    "cliente": "beatrizzz pro",
+    "producto": "paracetamol",
+    "cantidad": 3,
+    "estado": "Listooo"
   }
 ]
