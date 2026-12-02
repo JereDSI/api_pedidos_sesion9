@@ -1,4 +1,4 @@
-# API de Pedidos - MVP (Sesión 11)
+# API de Pedidos 
 
 API REST de pedidos construida con Node.js y Express. Persiste los datos en `data/pedidos.json`.
 
@@ -45,7 +45,7 @@ POST http://localhost:3000/api/pedidos
 Body JSON:
 ```json
 {
-  "cliente": "Carlos Pérez",
+  "cliente": "Katerine Beatriz",
   "producto": "Pizza mediana",
   "cantidad": 2,
   "estado": "Pendiente"
@@ -84,25 +84,7 @@ Los pedidos "activos" son aquellos cuyo estado es Pendiente, En preparación o L
 ## Base de datos
 Los datos se guardan en `data/pedidos.json` (persistencia en archivo).
 
-## Problema
-Se necesita una API de pedidos que permita registrar, consultar y actualizar el estado de los pedidos de forma persistente, con validación de datos y manejo de errores.
-
-## GitHub (básico)
-- Crear un repositorio en https://github.com
-- Subir el código (Add file → Upload files o GitHub Desktop)
-- Hacer commits con mensajes descriptivos
-- Ver los commits en la pestaña "Commits"
-- No subir archivos .env ni contraseñas
-
 ## Control de versiones
 
 El proyecto utiliza Git para registrar los cambios
 realizados durante el desarrollo de la API de pedidos.
-
-## Tecnologías utilizadas
-
-- JavaScript
-- Node.js
-- JSON
-- Postman
-- Git
