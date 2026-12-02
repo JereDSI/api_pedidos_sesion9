@@ -6,8 +6,8 @@ const app = express();
 const PORT = 3000;
 const DATA_FILE = path.join(__dirname, "data", "pedidos.json");
 
-const ESTADOS_VALIDOS = ["Pendiente", "En preparación", "Listo", "Entregado", "Cancelado"];
-const ESTADOS_ACTIVOS = ["Pendiente", "En preparación", "Listo"];
+const ESTADOS_VALIDOS = ["Pendiente", "En preparación", "Listooo", "Entregado", "Cancelado"];
+const ESTADOS_ACTIVOS = ["Pendiente", "En preparación", "Listooo"];
 
 app.use(express.json());
 
